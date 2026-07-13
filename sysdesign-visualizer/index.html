@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Circuit &mdash; System Design Visualizer</title>
+<link rel="stylesheet" href="style.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<div class="app">
+
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 24 24" fill="none">
+        <circle cx="5" cy="12" r="2.4" fill="var(--signal)"/>
+        <circle cx="19" cy="6" r="2.4" fill="var(--signal)"/>
+        <circle cx="19" cy="18" r="2.4" fill="var(--signal)"/>
+        <path d="M7.2 11 L16.8 6.9 M7.2 13 L16.8 17.1" stroke="var(--signal)" stroke-width="1.4"/>
+      </svg>
+      <div class="brand-text">
+        <span class="brand-title">CIRCUIT</span>
+        <span class="brand-sub">system design visualizer</span>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <button id="btn-simulate" class="btn btn-primary">
+        <span class="btn-icon">&#9654;</span> Run Simulation
+      </button>
+      <button id="btn-clear" class="btn btn-ghost">Clear Board</button>
+      <div class="divider-v"></div>
+      <button id="btn-export" class="btn btn-ghost">Export .json</button>
+      <label class="btn btn-ghost" for="file-import">Import .json</label>
+      <input type="file" id="file-import" accept="application/json" hidden>
+    </div>
+  </header>
+
+  <div class="main">
+
+    <!-- COMPONENT STENCILS -->
+    <aside class="palette">
+      <div class="palette-heading">Component Stencils</div>
+      <div class="palette-list" id="palette-list"><!-- injected by JS --></div>
+
+      <div class="palette-heading" style="margin-top:22px;">Legend</div>
+      <ul class="legend">
+        <li><span class="dot" style="background:var(--signal)"></span> Live signal pulse</li>
+        <li><span class="dot" style="background:var(--amber)"></span> High latency hop</li>
+        <li><span class="dot" style="background:var(--ok)"></span> Cache hit</li>
+      </ul>
+
+      <div class="palette-hint">
+        Drag a stencil onto the board. Drag from a node's edge dot to another node to wire a connection. Click a node to rename or delete it.
+      </div>
+    </aside>
+
+    <!-- CANVAS -->
+    <section class="board-wrap">
+      <div class="board-scroll" id="board-scroll">
+        <svg id="board" width="2200" height="1400">
+          <defs>
+            <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse">
+              <path d="M 28 0 L 0 0 0 28" fill="none" stroke="rgba(79,209,232,0.08)" stroke-width="1"/>
+            </pattern>
+            <pattern id="grid-major" width="140" height="140" patternUnits="userSpaceOnUse">
+              <rect width="140" height="140" fill="url(#grid)"/>
+              <path d="M 140 0 L 0 0 0 140" fill="none" stroke="rgba(79,209,232,0.16)" stroke-width="1"/>
+            </pattern>
+            <marker id="arrowhead" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+              <path d="M0,0 L6,3 L0,6 Z" fill="var(--wire)"/>
+            </marker>
+            <filter id="glow" x="-100%" y="-100%" width="300%" height="300%">
+              <feGaussianBlur stdDeviation="3.2" result="blur"/>
+              <feMerge>
+                <feMergeNode in="blur"/>
+                <feMergeNode in="SourceGraphic"/>
+              </feMerge>
+            </filter>
+          </defs>
+          <rect width="2200" height="1400" fill="url(#grid-major)"/>
+          <g id="connections"></g>
+          <g id="pulses"></g>
+          <g id="nodes"></g>
+        </svg>
+      </div>
+      <div class="board-emptystate" id="board-emptystate">
+        <div class="empty-inner">
+          <div class="empty-title">Empty board</div>
+          <div class="empty-sub">Drag a stencil from the left panel to place your first component.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONSOLE / METRICS -->
+    <aside class="console">
+      <div class="console-tabs">
+        <div class="console-tab active" data-tab="log">Trace Log</div>
+        <div class="console-tab" data-tab="metrics">Metrics</div>
+      </div>
+
+      <div class="console-panel" id="panel-log">
+        <div class="log-list" id="log-list">
+          <div class="log-empty">Run a simulation to see request traces here.</div>
+        </div>
+      </div>
+
+      <div class="console-panel" id="panel-metrics" style="display:none;">
+        <div class="metric">
+          <div class="metric-label">Requests simulated</div>
+          <div class="metric-value" id="m-requests">0</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Avg end-to-end latency</div>
+          <div class="metric-value" id="m-latency">&mdash; ms</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Nodes / Connections</div>
+          <div class="metric-value" id="m-topology">0 / 0</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Cache hit ratio</div>
+          <div class="metric-value" id="m-cache">&mdash;</div>
+        </div>
+        <div class="metric-bars" id="metric-bars"></div>
+      </div>
+    </aside>
+
+  </div>
+
+  <div class="node-editor" id="node-editor" style="display:none;">
+    <input type="text" id="node-editor-input" maxlength="24">
+    <button id="node-editor-delete" title="Delete node">Delete</button>
+  </div>
+
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
