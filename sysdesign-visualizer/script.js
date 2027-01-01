@@ -242,7 +242,15 @@
   function restore() {
     try {
       const raw = localStorage.getItem("circuit-design");
-      if (!raw) return;
+      if (!raw) {
+        nodes = ['client','gateway','server','database'].map((type,i)=>({
+          type, label: COMPONENT_TYPES[type].label, id:'n'+(i+1),
+          x: 36 + Math.min(i,2)*190, y: i===3 ? 220 : 70
+        }));
+        connections = [1,2,3].map(i=>({id:'c'+(i+4),from:'n'+i,to:'n'+(i+1)}));
+        idSeq = 8;
+        return;
+      }
       const data = JSON.parse(raw);
       nodes = data.nodes || [];
       connections = data.connections || [];
