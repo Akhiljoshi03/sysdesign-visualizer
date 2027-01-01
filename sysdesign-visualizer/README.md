@@ -1,5 +1,8 @@
 # Circuit — System Design Visualizer
 
+[**Build and simulate a system diagram ↗**](https://akhil-joshi-analytics-lab.swiftblock4.chatgpt.site/circuit/)
+
+
 A browser-based tool for sketching system architecture diagrams and watching a **simulated request actually flow through them** — hop by hop, with real animated pulses and a live trace log. No build step, no dependencies, no backend. Pure HTML/CSS/JS.
 
 ![type](https://img.shields.io/badge/stack-vanilla%20JS%20%2B%20SVG-4FD1E8) ![deps](https://img.shields.io/badge/dependencies-0-6EE7B7)
