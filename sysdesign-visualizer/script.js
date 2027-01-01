@@ -239,16 +239,28 @@
     } catch (e) { /* ignore quota errors */ }
   }
 
-  function restore() {
-    try {
-      const raw = localStorage.getItem("circuit-design");
-      if (!raw) {
+  function loadExample(){
+    if(nodes.length || connections.length || simulating) return;
         nodes = ['client','gateway','server','database'].map((type,i)=>({
           type, label: COMPONENT_TYPES[type].label, id:'n'+(i+1),
           x: 36 + Math.min(i,2)*190, y: i===3 ? 220 : 70
         }));
         connections = [1,2,3].map(i=>({id:'c'+(i+4),from:'n'+i,to:'n'+(i+1)}));
         idSeq = 8;
+  }
+  const exampleButton = document.createElement('button');
+  exampleButton.type='button';
+  exampleButton.className='btn btn-primary';
+  exampleButton.textContent='Load example';
+  exampleButton.style.cssText='pointer-events:auto;margin-top:18px';
+  exampleButton.onclick=()=>{loadExample();render()};
+  emptyState.querySelector('.empty-inner').append(exampleButton);
+
+  function restore() {
+    try {
+      const raw = localStorage.getItem("circuit-design");
+      if (!raw) {
+        loadExample();
         return;
       }
       const data = JSON.parse(raw);
